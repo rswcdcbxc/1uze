@@ -41,7 +41,7 @@
 
 1. 用新 jar 覆盖旧 jar 并重启；`config.json` 会自动升级（版本 20）并出现 `server.http.gm` 配置块。
 2. 把 `server.http.gm.enabled` 设为 `true`，确认 `bindPort` 未被占用；需要直接登录时在
-   `ownerPassword` 里设一个密码（用户名 `owner`），或把 `ownerUid` 设成自己的游戏 UID。
+   `ownerUsername` + `ownerPassword` 里写死一对账号密码，或把 `ownerUid` 设成自己的游戏 UID。
 3. 启动日志只会给出入口地址，**不再打印任何密码**：
    ```
    ==========================================================

@@ -38,7 +38,7 @@ public final class GmSecurity {
         // The built-in login has no account row: it always holds every permission.
         if (session.owner()) {
             return new Principal(
-                    GmSessions.OWNER_USERNAME,
+                    session.username(),
                     GmRole.OWNER,
                     null,
                     java.util.EnumSet.allOf(GmPermission.class),

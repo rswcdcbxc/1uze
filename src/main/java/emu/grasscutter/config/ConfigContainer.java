@@ -265,11 +265,12 @@ public class ConfigContainer {
         public WebAuth webConsole = new WebAuth();
 
         /**
-         * The GM panel, served on its own listener so it can be firewalled separately from the port
-         * the game client talks to.
+         * The web panel, served on its own listener so it can be firewalled separately from the
+         * port the game client talks to.
          *
-         * <p>The password is not stored here: one is generated at every start and printed to the
-         * server console, so a leaked config.json does not hand out administrator access.
+         * <p>Accounts register with a game UID they prove ownership of by mail and start as
+         * players. {@code ownerUsername} + {@code ownerPassword} add one built-in account that
+         * holds every permission; the password lives only in this file and is never logged.
          */
         public Gm gm = new Gm();
     }
@@ -291,10 +292,11 @@ public class ConfigContainer {
          */
         public int ownerUid = 0;
         /*
-         * Optional built-in login: username "owner" with this password. Blank disables it, and the
-         * first registered account (or ownerUid) is then the only way in. The value is never
-         * printed to the console.
+         * Optional built-in login. Set ownerPassword to a non-empty value to enable it, and the
+         * account logs in with ownerUsername + ownerPassword. Blank disables it, and the built-in
+         * account then does not exist at all. The password is never printed to the console.
          */
+        public String ownerUsername = "owner";
         public String ownerPassword = "";
     }
 

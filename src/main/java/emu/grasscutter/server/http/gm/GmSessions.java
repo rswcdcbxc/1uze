@@ -13,14 +13,12 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class GmSessions {
     public record Session(String username, boolean owner, long expiresAt) {}
 
-    public static final String OWNER_USERNAME = "owner";
-
     private static final Map<String, Session> SESSIONS = new ConcurrentHashMap<>();
 
     private GmSessions() {}
 
-    public static String issueOwner(int sessionHours) {
-        return store(new Session(OWNER_USERNAME, true, expiry(sessionHours)));
+    public static String issueOwner(String username, int sessionHours) {
+        return store(new Session(username, true, expiry(sessionHours)));
     }
 
     public static String issueUser(String username, int sessionHours) {

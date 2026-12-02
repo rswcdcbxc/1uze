@@ -15,11 +15,14 @@ import java.util.Map;
  */
 public final class GmAuthHandler {
     private final int sessionHours;
+    private final String ownerUsername;
     private final String ownerPassword;
     private final LoginLimiter limiter = new LoginLimiter();
 
-    public GmAuthHandler(int sessionHours, String ownerPassword) {
+    public GmAuthHandler(int sessionHours, String ownerUsername, String ownerPassword) {
         this.sessionHours = sessionHours;
+        this.ownerUsername =
+                ownerUsername == null || ownerUsername.isBlank() ? "owner" : ownerUsername.trim();
         this.ownerPassword =
                 ownerPassword == null || ownerPassword.isBlank() ? null : ownerPassword;
     }
@@ -52,7 +55,7 @@ public final class GmAuthHandler {
 
         // The built-in login: only when a password is configured, and answered with the same
         // message as a normal failure so the page never hints that the account exists.
-        if (ownerPassword != null && username.trim().equalsIgnoreCase(GmSessions.OWNER_USERNAME)) {
+        if (ownerPassword != null && username.trim().equalsIgnoreCase(ownerUsername)) {
             if (!constantTimeEquals(ownerPassword, password)) {
                 limiter.fail(address);
                 GmJson.error(ctx, 401, "用户名或密码错误。");
@@ -60,9 +63,9 @@ public final class GmAuthHandler {
             }
 
             limiter.reset(address);
-            var token = GmSessions.issueOwner(sessionHours);
+            var token = GmSessions.issueOwner(ownerUsername, sessionHours);
             Grasscutter.getLogger().info("面板: 内置账号登录，来自 {}", address);
-            GmJson.write(ctx, 200, Map.of("token", token, "user", ownerView()));
+            GmJson.write(ctx, 200, Map.of("token", token, "user", ownerView(ownerUsername)));
             return;
         }
 
@@ -167,9 +170,9 @@ public final class GmAuthHandler {
     }
 
     /** The built-in login holds every permission and is not tied to a game UID. */
-    private static Map<String, Object> ownerView() {
+    private static Map<String, Object> ownerView(String username) {
         var view = new LinkedHashMap<String, Object>();
-        view.put("username", GmSessions.OWNER_USERNAME);
+        view.put("username", username);
         view.put("role", GmRole.OWNER.name());
         view.put("uid", 0);
         view.put(

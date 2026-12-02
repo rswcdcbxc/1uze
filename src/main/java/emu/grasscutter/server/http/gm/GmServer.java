@@ -32,7 +32,8 @@ public final class GmServer {
         var routes = app.unsafe.routes;
 
         new GmHandler().register(routes);
-        new GmAuthHandler(options.sessionHours, options.ownerPassword).register(routes);
+        new GmAuthHandler(options.sessionHours, options.ownerUsername, options.ownerPassword)
+                .register(routes);
         new GmUsersHandler().register(routes);
         new GmQuickHandler().register(routes);
         new GmCatalogHandler().register(routes);
