@@ -102,7 +102,7 @@ public final class GmCatalogHandler {
         } catch (GmException exception) {
             GmJson.error(ctx, exception.status(), exception.getMessage());
         } catch (Exception exception) {
-            Grasscutter.getLogger().warn("GM 面板: 生成命令失败", exception);
+            Grasscutter.getLogger().warn("面板: 生成命令失败", exception);
             GmJson.error(ctx, 500, "生成命令失败。");
         }
     }

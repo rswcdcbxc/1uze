@@ -39,9 +39,12 @@ public class ConfigContainer {
      * Version 18 - 'gameOptions.mapFogEnabled' controls exploration fog (enabled by default).
      * Version 19 - 'server.http.gm' was added for the password-protected GM panel.
      * Version 20 - 'server.http.gm' became its own listener with a per-start generated password.
+     * Version 21 - 'server.http.gm' dropped the built-in admin password; accounts register with a
+     *              mail-verified game UID, and 'ownerUid' names the account that gets every
+     *              permission (0 = the first account to register).
      */
     private static int version() {
-        return 20;
+        return 21;
     }
 
     /**
@@ -271,7 +274,7 @@ public class ConfigContainer {
         public Gm gm = new Gm();
     }
 
-    /** A dedicated listener for the GM panel. */
+    /** A dedicated listener for the web panel. */
     public static class Gm {
         /* Off unless the owner opts in. */
         public boolean enabled = false;
@@ -279,19 +282,20 @@ public class ConfigContainer {
         public String bindAddress = "0.0.0.0";
         /* Separate from server.http.bindPort on purpose. */
         public int bindPort = 8090;
-        /* How long a login stays valid. The generated password itself dies with the process. */
+        /* How long a login stays valid. */
         public int sessionHours = 12;
         /*
-         * Optional fixed password. Leave it blank to have one generated at every start and printed
-         * to the console, which is the recommended setting: nothing is written to disk and a
-         * password seen in a screenshot is worthless after the next restart. Filling this in turns
-         * that rotation off and the value then has to be protected like any other credential.
+         * The game UID whose account gets every permission when it registers. 0 leaves every
+         * registered account on the default player permissions; the built-in login is then the
+         * only account that can promote them.
          */
-        public String password = "";
-
-        public String effectivePassword() {
-            return password == null || password.isBlank() ? null : password;
-        }
+        public int ownerUid = 0;
+        /*
+         * Optional built-in login: username "owner" with this password. Blank disables it, and the
+         * first registered account (or ownerUid) is then the only way in. The value is never
+         * printed to the console.
+         */
+        public String ownerPassword = "";
     }
 
     /** Password and session settings for a browser administration surface. */

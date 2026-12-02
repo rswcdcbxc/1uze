@@ -98,7 +98,7 @@ public final class GmQuickHandler {
         int targetUid;
         if (me.role() == GmRole.PLAYER) {
             if (me.uid() == null || me.uid() <= 0) {
-                GmJson.error(ctx, 403, "账号没有绑定 UID，请联系管理员。");
+                GmJson.error(ctx, 403, "账号没有绑定 UID，请联系服主。");
                 return;
             }
             targetUid = me.uid();
@@ -112,7 +112,7 @@ public final class GmQuickHandler {
         }
 
         var line = "@" + targetUid + " " + command;
-        Grasscutter.getLogger().info("GM 面板: {} 执行快捷指令 {}", me.username(), line);
+        Grasscutter.getLogger().info("面板: {} 执行快捷指令 {}", me.username(), line);
 
         List<String> output;
         try {
@@ -120,7 +120,7 @@ public final class GmQuickHandler {
                     CommandOutputCapture.capture(
                             () -> Grasscutter.getCommandMap().invoke(null, null, line));
         } catch (Exception exception) {
-            Grasscutter.getLogger().warn("GM 面板: 快捷指令执行失败 {}", line, exception);
+            Grasscutter.getLogger().warn("面板: 快捷指令执行失败 {}", line, exception);
             GmJson.error(ctx, 500, String.valueOf(exception));
             return;
         }
@@ -176,7 +176,7 @@ public final class GmQuickHandler {
         return null;
     }
 
-    /** Exposed for the admin UI: the empty shape a new entry starts from. */
+    /** Exposed for the management UI: the empty shape a new entry starts from. */
     static Map<String, Object> emptyView() {
         var view = new LinkedHashMap<String, Object>();
         view.put("id", "");

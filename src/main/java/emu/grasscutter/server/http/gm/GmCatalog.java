@@ -227,7 +227,7 @@ public final class GmCatalog {
                                 List.copyOf(fields)));
             }
         } catch (Exception exception) {
-            Grasscutter.getLogger().error("GM 面板: 无法加载命令模板", exception);
+            Grasscutter.getLogger().error("面板: 无法加载命令模板", exception);
         }
 
         templates = List.copyOf(parsed);

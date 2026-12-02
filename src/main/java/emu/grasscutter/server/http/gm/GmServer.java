@@ -6,26 +6,18 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.config.ConfigContainer.Gm;
 import io.javalin.Javalin;
 import io.javalin.json.JavalinGson;
-import java.security.SecureRandom;
 
 /**
- * The GM panel's own HTTP listener, on {@code server.http.gm.bindPort}.
+ * The web panel's own HTTP listener, on {@code server.http.gm.bindPort}.
  *
  * <p>Keeping it off the dispatch port means the game-facing surface stays byte-for-byte what the
- * client expects, the panel can be firewalled on its own port, and a mistake in the panel cannot
- * take logins down with it.
+ * client expects, and the panel can be firewalled on its own port.
  *
- * <p>The password is generated at every start and printed to the console. Nothing is written to
- * config.json, so a copy of the config does not carry administrator access, and a password seen in
- * a stream or a screenshot is worthless after the next restart.
+ * <p>There is no built-in operator account and no password is generated at startup: every account
+ * registers with a game UID it proves ownership of by mail. The first account to finish
+ * registration gets every permission unless {@code server.http.gm.ownerUid} names another UID.
  */
 public final class GmServer {
-    private static final SecureRandom RANDOM = new SecureRandom();
-
-    /** No 0/O/1/I/l: the password is read off a terminal and typed into a browser. */
-    private static final char[] ALPHABET =
-            "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789".toCharArray();
-
     private static volatile Javalin javalin;
 
     private GmServer() {}
@@ -34,22 +26,13 @@ public final class GmServer {
     public static void start() {
         var options = HTTP_INFO.gm;
         if (!options.enabled) return;
-
         if (javalin != null) return;
-
-        // A configured password wins; otherwise every start gets a fresh one that only lives in
-        // memory, so nothing on disk carries administrator access.
-        var fixedPassword = options.effectivePassword();
-        var generatedPassword = fixedPassword == null ? randomPassword(20) : null;
-        var password = fixedPassword != null ? fixedPassword : generatedPassword;
 
         var app = Javalin.create(config -> config.jsonMapper(new JavalinGson()));
         var routes = app.unsafe.routes;
 
-        // The page and the staff modules, then login/registration, then the player-facing
-        // quick-command routes and the builder's catalogue.
         new GmHandler().register(routes);
-        new GmAuthHandler(password, options.sessionHours).register(routes);
+        new GmAuthHandler(options.sessionHours, options.ownerPassword).register(routes);
         new GmUsersHandler().register(routes);
         new GmQuickHandler().register(routes);
         new GmCatalogHandler().register(routes);
@@ -59,7 +42,7 @@ public final class GmServer {
         } catch (Exception exception) {
             Grasscutter.getLogger()
                     .error(
-                            "GM 面板启动失败（{}:{}）：{}",
+                            "服务入口启动失败（{}:{}）：{}",
                             options.bindAddress,
                             options.bindPort,
                             exception.getMessage());
@@ -67,7 +50,7 @@ public final class GmServer {
         }
 
         javalin = app;
-        banner(options, generatedPassword);
+        banner(options);
     }
 
     public static void stop() {
@@ -77,26 +60,22 @@ public final class GmServer {
         try {
             app.stop();
         } catch (Exception exception) {
-            Grasscutter.getLogger().warn("GM 面板关闭异常：{}", exception.getMessage());
+            Grasscutter.getLogger().warn("服务入口关闭异常：{}", exception.getMessage());
         }
     }
 
-    private static void banner(Gm options, String generatedPassword) {
-        String host = displayHost(options);
+    private static void banner(Gm options) {
         var logger = Grasscutter.getLogger();
+        String host = displayHost(options);
 
         logger.info("==========================================================");
-        logger.info(" GM 面板已启动：http://{}:{}/gm", host, options.bindPort);
-        if (generatedPassword == null) {
-            logger.info(" 使用 config.json 中的固定密码（server.http.gm.password）。");
-        } else {
-            logger.info(" 本次随机密码：{}", generatedPassword);
-            logger.info(" 密码每次启动都会重新生成，重启后旧密码立即失效。");
+        logger.info(" 服务入口已启动：http://{}:{}/gm", host, options.bindPort);
+        logger.info(" 账号在页面内用游戏 UID 接收邮件验证码后注册，默认为玩家权限。");
+        if (options.ownerUid > 0) {
+            logger.info(" UID {} 的账号注册后自动获得全部权限。", options.ownerUid);
         }
         if (isWildcard(options.bindAddress)) {
-            logger.info(
-                    " 提示：面板监听所有网卡，请用防火墙/安全组限制 {} 端口的来源 IP。",
-                    options.bindPort);
+            logger.info(" 提示：监听所有网卡，请用防火墙限制 {} 端口的来源。", options.bindPort);
         }
         logger.info("==========================================================");
     }
@@ -111,13 +90,5 @@ public final class GmServer {
 
     private static boolean isWildcard(String address) {
         return address == null || address.isBlank() || address.equals("0.0.0.0");
-    }
-
-    private static String randomPassword(int length) {
-        var characters = new char[length];
-        for (var index = 0; index < length; index++) {
-            characters[index] = ALPHABET[RANDOM.nextInt(ALPHABET.length)];
-        }
-        return new String(characters);
     }
 }

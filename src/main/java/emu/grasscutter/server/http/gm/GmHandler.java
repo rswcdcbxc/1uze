@@ -59,7 +59,7 @@ public final class GmHandler {
             ctx.contentType(contentType);
             ctx.result(new String(stream.readAllBytes(), StandardCharsets.UTF_8));
         } catch (Exception exception) {
-            ctx.status(500).result("GM panel asset is missing from the jar: " + resource);
+            ctx.status(500).result("panel asset is missing from the jar: " + resource);
         }
     }
 
@@ -124,7 +124,7 @@ public final class GmHandler {
                 if (stored != null) rows.add(summary(stored, false));
             } catch (Exception exception) {
                 // A player document this build cannot decode must not take the whole search down.
-                Grasscutter.getLogger().warn("GM 面板: 读取玩家 {} 失败", uid, exception);
+                Grasscutter.getLogger().warn("面板: 读取玩家 {} 失败", uid, exception);
             }
         }
 
@@ -145,7 +145,7 @@ public final class GmHandler {
         try {
             stored = DatabaseHelper.getPlayerByUid(uid);
         } catch (Exception exception) {
-            Grasscutter.getLogger().warn("GM 面板: 读取玩家 {} 失败", uid, exception);
+            Grasscutter.getLogger().warn("面板: 读取玩家 {} 失败", uid, exception);
             GmJson.error(ctx, 500, "读取玩家数据失败：" + exception.getMessage());
             return;
         }
@@ -214,7 +214,7 @@ public final class GmHandler {
         var uid = GmJson.intField(ctx, "uid");
         if (uid != null && uid > 0 && !line.startsWith("@")) line = "@" + uid + " " + line;
 
-        Grasscutter.getLogger().info("GM 面板: {} 执行命令 {}", me.username(), line);
+        Grasscutter.getLogger().info("面板: {} 执行命令 {}", me.username(), line);
         final var executed = line;
         List<String> output;
         try {
@@ -222,7 +222,7 @@ public final class GmHandler {
                     CommandOutputCapture.capture(
                             () -> Grasscutter.getCommandMap().invoke(null, null, executed));
         } catch (Exception exception) {
-            Grasscutter.getLogger().warn("GM 面板: 命令执行失败 {}", executed, exception);
+            Grasscutter.getLogger().warn("面板: 命令执行失败 {}", executed, exception);
             GmJson.error(ctx, 500, String.valueOf(exception));
             return;
         }
@@ -265,7 +265,7 @@ public final class GmHandler {
 
         Grasscutter.getLogger()
                 .info(
-                        "GM 面板: {} 发邮件给 {}：{}",
+                        "面板: {} 发邮件给 {}：{}",
                         me.username(),
                         sent == 1 ? uid : "全服",
                         title);

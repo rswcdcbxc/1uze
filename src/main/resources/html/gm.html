@@ -5,99 +5,163 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="color-scheme" content="dark">
-<title>1uze GM · 原神 7.2.0</title>
+<title>1uze · 玩家后台管理系统</title>
 <link rel="stylesheet" href="/gm/assets/gm.css">
 </head>
 <body>
 
-<!-- ------------------------------------------------------------ login -->
-<div class="auth-wrap" id="view-login" hidden>
-  <form class="auth-card" id="login-form">
-    <h1>1uze GM</h1>
-    <p class="sub">原神 7.2.0 · 服务端管理面板</p>
+<!-- ------------------------------------------------------------- login -->
+<div class="auth-shell" id="view-login" hidden>
+  <div class="auth-art">
+    <div class="auth-mark"><span class="dot">1</span>1UZE · 玩家后台</div>
+    <div>
+      <h1>掌控你的<span>服务器</span></h1>
+      <p class="lede">
+        AstaPS 7.2.0 玩家服务端。账号体系、权限分级、命令生成器与快捷指令，
+        全部收在一个页面里。
+      </p>
+    </div>
+    <ul class="auth-points">
+      <li>游戏内邮件验证 UID</li>
+      <li>角色 / 细粒度权限</li>
+      <li>16 个命令模板</li>
+      <li>操作全程留痕</li>
+    </ul>
+  </div>
 
-    <label class="field">
-      <span>用户名</span>
-      <input type="text" id="login-username" value="admin" autocomplete="username">
-    </label>
-    <label class="field">
-      <span>密码</span>
-      <input type="password" id="login-password" autocomplete="current-password">
-    </label>
+  <div class="auth-side">
+    <form class="auth-card" id="login-form">
+      <div class="auth-tabs">
+        <button type="button" data-auth="login" class="active">登录</button>
+        <button type="button" data-auth="register">注册</button>
+      </div>
 
-    <button class="btn primary block" type="submit" id="login-btn">登录</button>
-    <div class="error-text" id="login-error"></div>
+      <div class="eyebrow">Welcome back</div>
+      <h2>登录</h2>
+      <p class="hint-line">使用注册时的用户名和密码登录。</p>
 
-    <p class="hint" style="margin-top:14px">
-      admin 的密码见服务端启动日志，每次重启随机生成。<br>
-      普通玩家请先 <button type="button" class="link-btn" id="to-register">注册账号</button>。
-    </p>
-  </form>
+      <label class="field">
+        <span>用户名</span>
+        <input type="text" id="login-username" autocomplete="username" placeholder="用户名">
+      </label>
+      <label class="field">
+        <span>密码</span>
+        <input type="password" id="login-password" autocomplete="current-password" placeholder="••••••••">
+      </label>
+
+      <button class="btn primary block" type="submit" id="login-btn">登录</button>
+      <div class="form-error" id="login-error"></div>
+
+      <p class="small muted" style="margin-top:18px">
+        还没有账号？<button type="button" class="link-btn" id="to-register">用游戏 UID 注册</button>
+      </p>
+    </form>
+  </div>
 </div>
 
-<!-- --------------------------------------------------------- register -->
-<div class="auth-wrap" id="view-register" hidden>
-  <form class="auth-card" id="register-form">
-    <h1>注册</h1>
-    <p class="sub">绑定游戏 UID · 邮件验证</p>
-
-    <div id="reg-step1">
-      <label class="field">
-        <span>用户名（3–24 位字母/数字/下划线）</span>
-        <input type="text" id="reg-username" autocomplete="username">
-      </label>
-      <label class="field">
-        <span>密码（至少 8 位）</span>
-        <input type="password" id="reg-password" autocomplete="new-password">
-      </label>
-      <label class="field">
-        <span>游戏内 UID</span>
-        <input type="number" id="reg-uid" placeholder="例如 10001" min="1">
-      </label>
-      <button class="btn primary block" type="submit" id="reg-start">发送验证码到游戏邮箱</button>
-      <p class="hint" style="margin-top:12px">验证码会以游戏内邮件的形式发送到该 UID，绑定后不可更改。</p>
+<!-- ---------------------------------------------------------- register -->
+<div class="auth-shell" id="view-register" hidden>
+  <div class="auth-art">
+    <div class="auth-mark"><span class="dot">1</span>1UZE · 玩家后台</div>
+    <div>
+      <h1>绑定你的<span>游戏账号</span></h1>
+      <p class="lede">
+        注册时填写游戏内 UID，我们会寄一封验证码到该角色的游戏邮箱。
+        验证通过后 UID 与账号永久绑定，不可更改。
+      </p>
     </div>
+    <ul class="auth-points">
+      <li>邮件验证码 10 分钟有效</li>
+      <li>一个 UID 只能绑定一个账号</li>
+      <li>绑定后仅能操作自己的角色</li>
+    </ul>
+  </div>
 
-    <div id="reg-step2" hidden>
-      <p class="hint" id="reg-sent"></p>
-      <label class="field">
-        <span>邮件中的 6 位验证码</span>
-        <input type="text" id="reg-code" inputmode="numeric" maxlength="6" placeholder="000000">
-      </label>
-      <button class="btn primary block" type="submit" id="reg-confirm">确认绑定并登录</button>
-      <button class="btn block" type="button" id="reg-back" style="margin-top:8px">返回上一步</button>
-    </div>
+  <div class="auth-side">
+    <form class="auth-card" id="register-form">
+      <div class="auth-tabs">
+        <button type="button" data-auth="login">登录</button>
+        <button type="button" data-auth="register" class="active">注册</button>
+      </div>
 
-    <div class="error-text" id="reg-error"></div>
-    <p class="hint" style="margin-top:14px">
-      <button type="button" class="link-btn" id="to-login">已有账号，去登录</button>
-    </p>
-  </form>
+      <div class="eyebrow">Create account</div>
+      <h2>注册账号</h2>
+      <p class="hint-line">填写资料后，我们会向游戏内邮箱发送验证码。</p>
+
+      <div id="reg-step1">
+        <label class="field">
+          <span>用户名</span>
+          <input type="text" id="reg-username" autocomplete="username" placeholder="3–24 位字母、数字或下划线">
+        </label>
+        <label class="field">
+          <span>密码</span>
+          <input type="password" id="reg-password" autocomplete="new-password" placeholder="至少 8 位">
+        </label>
+        <label class="field">
+          <span>游戏内 UID</span>
+          <input type="number" id="reg-uid" placeholder="例如 10001" min="1">
+        </label>
+        <button class="btn primary block" type="submit" id="reg-start">发送验证码</button>
+      </div>
+
+      <div id="reg-step2" hidden>
+        <p class="small muted" id="reg-sent" style="margin:0 0 16px"></p>
+        <label class="field">
+          <span>邮件验证码</span>
+          <input type="text" id="reg-code" inputmode="numeric" maxlength="6" placeholder="6 位数字">
+        </label>
+        <button class="btn primary block" type="submit" id="reg-confirm">确认绑定并登录</button>
+        <button class="btn ghost block" type="button" id="reg-back" style="margin-top:10px">返回上一步</button>
+      </div>
+
+      <div class="form-error" id="reg-error"></div>
+      <p class="small muted" style="margin-top:18px">
+        已经有账号？<button type="button" class="link-btn" id="to-login">去登录</button>
+      </p>
+    </form>
+  </div>
 </div>
 
-<!-- -------------------------------------------------------------- app -->
+<!-- --------------------------------------------------------------- app -->
 <div class="app" id="app" hidden>
   <aside class="side">
-    <div class="brand">1uze<small>GM PANEL</small></div>
-    <hr>
+    <div class="side-brand">
+      <div class="mark">1</div>
+      <div>
+        <div class="t">1uze</div>
+        <div class="s">玩家后台</div>
+      </div>
+    </div>
+
+    <div class="side-status" id="side-status">
+      <span class="pulse"></span><span id="side-status-text">服务运行中</span>
+    </div>
+
     <nav class="nav" id="nav"></nav>
-    <div class="spacer"></div>
-    <hr>
-    <div class="who" id="who"></div>
-    <button class="btn sm" id="logout" style="margin-top:8px">退出登录</button>
-    <div class="foot" style="margin-top:14px">仅供学习与研究<br>请勿用于商业用途</div>
+
+    <div class="side-user" id="side-user"></div>
   </aside>
 
-  <main class="main">
-    <section class="view" id="view-overview" hidden></section>
-    <section class="view" id="view-quick" hidden></section>
-    <section class="view" id="view-players" hidden></section>
-    <section class="view" id="view-mail" hidden></section>
-    <section class="view" id="view-command" hidden></section>
-    <section class="view" id="view-builder" hidden></section>
-    <section class="view" id="view-manage" hidden></section>
-    <section class="view" id="view-users" hidden></section>
-  </main>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <h1 id="page-title">概览</h1>
+        <p id="page-sub"></p>
+      </div>
+      <div class="topbar-actions" id="topbar-actions"></div>
+    </header>
+
+    <main class="main">
+      <section class="view" id="view-overview" hidden></section>
+      <section class="view" id="view-quick" hidden></section>
+      <section class="view" id="view-players" hidden></section>
+      <section class="view" id="view-mail" hidden></section>
+      <section class="view" id="view-command" hidden></section>
+      <section class="view" id="view-builder" hidden></section>
+      <section class="view" id="view-manage" hidden></section>
+      <section class="view" id="view-users" hidden></section>
+    </main>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>

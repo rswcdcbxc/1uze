@@ -1,5 +1,7 @@
 package emu.grasscutter.server.http.gm;
 
+import static emu.grasscutter.config.Configuration.HTTP_INFO;
+
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.database.DatabaseHelper;
 import emu.grasscutter.game.mail.Mail;
@@ -109,7 +111,7 @@ public final class GmRegistration {
         PENDING_BY_UID.put(String.valueOf(uid), new Pending(challenge.id(), challenge.expiresAt()));
 
         mailCode(player, code);
-        Grasscutter.getLogger().info("GM 面板: 已向 UID {} 发送注册验证码", uid);
+        Grasscutter.getLogger().info("面板: 已向 UID {} 发送注册验证码", uid);
         return new Started(challenge.id(), uid, CODE_TTL_SECONDS);
     }
 
@@ -162,7 +164,7 @@ public final class GmRegistration {
         var user = new GmUser();
         user.username = challenge.username();
         user.passwordHash = challenge.passwordHash();
-        user.role = GmRole.PLAYER.name();
+        user.role = roleFor(challenge.uid()).name();
         user.uid = challenge.uid();
         user.enabled = true;
         user.createdAt = System.currentTimeMillis();
@@ -176,8 +178,17 @@ public final class GmRegistration {
 
         drop(challenge);
         Grasscutter.getLogger()
-                .info("GM 面板: 新账号 {} 绑定 UID {}", user.username, user.uid);
+                .info("面板: 新账号 {} 绑定 UID {}", user.username, user.uid);
         return user;
+    }
+
+    /**
+     * Everybody who registers starts as an ordinary player. Only the built-in login holds every
+     * permission, and config may name one UID to promote automatically.
+     */
+    private static GmRole roleFor(int uid) {
+        var configuredOwner = HTTP_INFO.gm.ownerUid;
+        return configuredOwner > 0 && configuredOwner == uid ? GmRole.OWNER : GmRole.PLAYER;
     }
 
     private static void drop(Challenge challenge) {
@@ -214,14 +225,14 @@ public final class GmRegistration {
         try {
             return DatabaseHelper.getPlayerByUid(uid);
         } catch (Exception exception) {
-            Grasscutter.getLogger().warn("GM 面板: 读取 UID {} 失败", uid, exception);
+            Grasscutter.getLogger().warn("面板: 读取 UID {} 失败", uid, exception);
             return null;
         }
     }
 
     private static void mailCode(emu.grasscutter.game.player.Player player, String code) {
         var mail = new Mail();
-        mail.mailContent.title = "GM 面板注册验证码";
+        mail.mailContent.title = "账号绑定验证码";
         mail.mailContent.content =
                 "你的验证码是 " + code + "，10 分钟内有效。\n"
                         + "把它填到网页的注册页面即可绑定 UID " + player.getUid() + "。\n"

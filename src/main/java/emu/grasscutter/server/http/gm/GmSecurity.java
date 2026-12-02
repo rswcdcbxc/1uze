@@ -2,11 +2,10 @@ package emu.grasscutter.server.http.gm;
 
 import emu.grasscutter.Grasscutter;
 import io.javalin.http.Context;
-import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * Resolves the caller of a GM route and enforces the permission each route needs.
+ * Resolves the caller of a panel route and enforces the permission each route needs.
  *
  * <p>Everything a handler does goes through here, so there is exactly one place where "who is this
  * and may they" is answered.
@@ -16,7 +15,7 @@ public final class GmSecurity {
 
     private GmSecurity() {}
 
-    /** The authenticated caller. {@code uid} is null for the console owner. */
+    /** The authenticated caller. {@code uid} is the game UID bound at registration. */
     public record Principal(
             String username,
             GmRole role,
@@ -36,10 +35,14 @@ public final class GmSecurity {
             return null;
         }
 
+        // The built-in login has no account row: it always holds every permission.
         if (session.owner()) {
             return new Principal(
-                    GmSessions.OWNER_USERNAME, GmRole.OWNER, null,
-                    EnumSet.allOf(GmPermission.class), true);
+                    GmSessions.OWNER_USERNAME,
+                    GmRole.OWNER,
+                    null,
+                    java.util.EnumSet.allOf(GmPermission.class),
+                    true);
         }
 
         var user = GmUserStore.find(session.username());
@@ -52,7 +55,7 @@ public final class GmSecurity {
         var account = user.get();
         if (!account.enabled) {
             GmSessions.revoke(ctx.header(TOKEN_HEADER));
-            GmJson.error(ctx, 403, "账号已被管理员禁用。");
+            GmJson.error(ctx, 403, "账号已被停用。");
             return null;
         }
 
@@ -75,11 +78,11 @@ public final class GmSecurity {
         return principal;
     }
 
-    /** Logs a rejected project-level action, so an attempt leaves a trace. */
+    /** Logs a rejected action, so an attempt leaves a trace. */
     public static void deny(Context ctx, Principal principal, String what) {
         Grasscutter.getLogger()
                 .warn(
-                        "GM 面板: {} ({}) 尝试执行无权限操作: {}",
+                        "面板: {} ({}) 尝试执行无权限操作: {}",
                         principal == null ? "?" : principal.username(),
                         ctx.ip(),
                         what);
