@@ -167,6 +167,9 @@ public final class Grasscutter {
             httpServer.addRouter(HandbookHandler.class);
             httpServer.addRouter(emu.grasscutter.server.http.api.ApiHandler.class);
             httpServer.addRouter(emu.grasscutter.server.http.console.WebConsoleHandler.class);
+
+            // The GM panel has its own listener; server.http.gm.bindPort.
+            emu.grasscutter.server.http.gm.GmServer.start();
         }
 
         // Check if the HTTP server should start.
@@ -244,6 +247,8 @@ public final class Grasscutter {
 
     /** Server shutdown event. */
     private static void onShutdown() {
+        // Release the GM panel's listener before the pools it may still be using go away.
+        emu.grasscutter.server.http.gm.GmServer.stop();
         // Disable all plugins.
         if (pluginManager != null) Utils.runAll("Plugin shutdown", pluginManager::disablePlugins);
         // Shutdown the game server.

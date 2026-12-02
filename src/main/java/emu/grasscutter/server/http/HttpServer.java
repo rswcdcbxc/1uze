@@ -3,6 +3,8 @@ package emu.grasscutter.server.http;
 import static emu.grasscutter.config.Configuration.*;
 import static emu.grasscutter.utils.lang.Language.translate;
 
+import emu.grasscutter.BuildConfig;
+import emu.grasscutter.GameConstants;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.Grasscutter.ServerDebugMode;
 import emu.grasscutter.utils.FileUtils;
@@ -11,6 +13,7 @@ import io.javalin.config.RoutesConfig;
 import io.javalin.http.ContentType;
 import io.javalin.json.JavalinGson;
 import java.io.*;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
@@ -149,6 +152,32 @@ public final class HttpServer {
     }
 
     public static class DefaultRequestRouter implements Router {
+        /** The landing page bundled in the jar; placeholders are filled in per request. */
+        private static final String WELCOME_RESOURCE = "/html/welcome.html";
+
+        /**
+         * The page served at {@code /} when the configured static index file is absent: the bundled
+         * welcome page with the translated greeting, the game version and the build hash filled in.
+         *
+         * <p>Falls back to a bare greeting rather than a 500 if the resource is missing from the jar,
+         * because this route is what people see when they check whether the server is up.
+         */
+        private static String welcomePage() {
+            String greeting = translate("messages.status.welcome");
+            try (var stream = FileUtils.readResourceAsStream(WELCOME_RESOURCE)) {
+                if (stream == null) throw new FileNotFoundException(WELCOME_RESOURCE);
+                return new String(stream.readAllBytes(), StandardCharsets.UTF_8)
+                        .replace("{{welcome}}", greeting)
+                        .replace("{{version}}", GameConstants.VERSION)
+                        .replace("{{build}}", BuildConfig.GIT_HASH);
+            } catch (Exception exception) {
+                Grasscutter.getLogger().warn("Welcome page is missing from the jar.", exception);
+                return "<!DOCTYPE html><html><head><meta charset=\"utf-8\"></head><body>"
+                        + greeting
+                        + "</body></html>";
+            }
+        }
+
         @Override
         public void applyRoutes(RoutesConfig routes) {
             routes.get(
@@ -156,18 +185,8 @@ public final class HttpServer {
                     ctx -> {
                         File file = new File(HTTP_STATIC_FILES.indexFile);
                         if (!file.exists()) {
-                            ctx.contentType(ContentType.TEXT_HTML);
-                            ctx.result(
-                                    """
-                                    <!DOCTYPE html>
-                                    <html>
-                                        <head>
-                                            <meta charset="utf8">
-                                        </head>
-                                        <body>%s</body>
-                                    </html>
-                                    """
-                                            .formatted(translate("messages.status.welcome")));
+                            ctx.contentType("text/html; charset=UTF-8");
+                            ctx.result(welcomePage());
                         } else {
                             var filePath = file.getPath();
                             ContentType fromExtension =

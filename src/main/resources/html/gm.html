@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark">
+<title>1uze GM · 原神 7.2.0</title>
+<link rel="stylesheet" href="/gm/assets/gm.css">
+</head>
+<body>
+
+<!-- ------------------------------------------------------------ login -->
+<div class="auth-wrap" id="view-login" hidden>
+  <form class="auth-card" id="login-form">
+    <h1>1uze GM</h1>
+    <p class="sub">原神 7.2.0 · 服务端管理面板</p>
+
+    <label class="field">
+      <span>用户名</span>
+      <input type="text" id="login-username" value="admin" autocomplete="username">
+    </label>
+    <label class="field">
+      <span>密码</span>
+      <input type="password" id="login-password" autocomplete="current-password">
+    </label>
+
+    <button class="btn primary block" type="submit" id="login-btn">登录</button>
+    <div class="error-text" id="login-error"></div>
+
+    <p class="hint" style="margin-top:14px">
+      admin 的密码见服务端启动日志，每次重启随机生成。<br>
+      普通玩家请先 <button type="button" class="link-btn" id="to-register">注册账号</button>。
+    </p>
+  </form>
+</div>
+
+<!-- --------------------------------------------------------- register -->
+<div class="auth-wrap" id="view-register" hidden>
+  <form class="auth-card" id="register-form">
+    <h1>注册</h1>
+    <p class="sub">绑定游戏 UID · 邮件验证</p>
+
+    <div id="reg-step1">
+      <label class="field">
+        <span>用户名（3–24 位字母/数字/下划线）</span>
+        <input type="text" id="reg-username" autocomplete="username">
+      </label>
+      <label class="field">
+        <span>密码（至少 8 位）</span>
+        <input type="password" id="reg-password" autocomplete="new-password">
+      </label>
+      <label class="field">
+        <span>游戏内 UID</span>
+        <input type="number" id="reg-uid" placeholder="例如 10001" min="1">
+      </label>
+      <button class="btn primary block" type="submit" id="reg-start">发送验证码到游戏邮箱</button>
+      <p class="hint" style="margin-top:12px">验证码会以游戏内邮件的形式发送到该 UID，绑定后不可更改。</p>
+    </div>
+
+    <div id="reg-step2" hidden>
+      <p class="hint" id="reg-sent"></p>
+      <label class="field">
+        <span>邮件中的 6 位验证码</span>
+        <input type="text" id="reg-code" inputmode="numeric" maxlength="6" placeholder="000000">
+      </label>
+      <button class="btn primary block" type="submit" id="reg-confirm">确认绑定并登录</button>
+      <button class="btn block" type="button" id="reg-back" style="margin-top:8px">返回上一步</button>
+    </div>
+
+    <div class="error-text" id="reg-error"></div>
+    <p class="hint" style="margin-top:14px">
+      <button type="button" class="link-btn" id="to-login">已有账号，去登录</button>
+    </p>
+  </form>
+</div>
+
+<!-- -------------------------------------------------------------- app -->
+<div class="app" id="app" hidden>
+  <aside class="side">
+    <div class="brand">1uze<small>GM PANEL</small></div>
+    <hr>
+    <nav class="nav" id="nav"></nav>
+    <div class="spacer"></div>
+    <hr>
+    <div class="who" id="who"></div>
+    <button class="btn sm" id="logout" style="margin-top:8px">退出登录</button>
+    <div class="foot" style="margin-top:14px">仅供学习与研究<br>请勿用于商业用途</div>
+  </aside>
+
+  <main class="main">
+    <section class="view" id="view-overview" hidden></section>
+    <section class="view" id="view-quick" hidden></section>
+    <section class="view" id="view-players" hidden></section>
+    <section class="view" id="view-mail" hidden></section>
+    <section class="view" id="view-command" hidden></section>
+    <section class="view" id="view-builder" hidden></section>
+    <section class="view" id="view-manage" hidden></section>
+    <section class="view" id="view-users" hidden></section>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="/gm/assets/gm.js"></script>
+</body>
+</html>

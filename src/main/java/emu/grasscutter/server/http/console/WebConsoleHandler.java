@@ -5,7 +5,8 @@ import static emu.grasscutter.config.Configuration.HTTP_INFO;
 import com.google.gson.JsonParser;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.command.CommandOutputCapture;
-import emu.grasscutter.config.ConfigContainer.WebConsole;
+import emu.grasscutter.config.ConfigContainer.WebAuth;
+import emu.grasscutter.server.http.HttpAuth;
 import emu.grasscutter.server.http.Router;
 import emu.grasscutter.utils.FileUtils;
 import emu.grasscutter.utils.JsonUtils;
@@ -27,8 +28,8 @@ import java.util.Map;
 public final class WebConsoleHandler implements Router {
     private static final String TOKEN_HEADER = "X-Console-Token";
 
-    private final WebConsole options = HTTP_INFO.webConsole;
-    private final WebConsoleAuth auth = new WebConsoleAuth(options);
+    private final WebAuth options = HTTP_INFO.webConsole;
+    private final HttpAuth auth = HttpAuth.of(options);
 
     @Override
     public void applyRoutes(RoutesConfig routes) {

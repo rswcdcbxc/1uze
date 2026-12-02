@@ -32,9 +32,7 @@ public final class EntryNotice {
             player.setPendingWelcomeNotice(false);
         } else if (!Objects.equals(player.getLastSeenBuildHash(), BuildConfig.GIT_HASH)) {
             player.sendPacket(
-                    new PacketAntiAddictNotify(
-                            1,
-                            "The server has been updated and restarted since you were last online."));
+                    new PacketAntiAddictNotify(1, "欢迎玩家进入主世界，服务端已更新新核心"));
         }
 
         player.setLastSeenBuildHash(BuildConfig.GIT_HASH);

@@ -14,10 +14,14 @@ public final class GenericHandler implements Router {
         // A dispatch-only node has no game server, and this used to throw there rather than
         // answer with zero.
         var gameServer = Grasscutter.getGameServer();
-        int playerCount = gameServer == null ? 0 : gameServer.getPlayers().size();
+        var players = gameServer == null ? null : gameServer.getPlayers();
+        int playerCount = players == null ? 0 : players.size();
         int maxPlayer = ACCOUNT.maxPlayer;
         String version = GameConstants.VERSION;
 
+        // The welcome page reads this in the browser; declaring the type keeps it parseable for
+        // anything stricter than fetch().json(), which ignores Content-Type.
+        ctx.contentType("application/json; charset=UTF-8");
         ctx.result(
                 "{\"retcode\":0,\"status\":{\"playerCount\":"
                         + playerCount

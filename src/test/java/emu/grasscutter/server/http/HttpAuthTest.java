@@ -1,19 +1,30 @@
-package emu.grasscutter.server.http.console;
+package emu.grasscutter.server.http;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import emu.grasscutter.config.ConfigContainer.WebConsole;
+import emu.grasscutter.config.ConfigContainer.Gm;
+import emu.grasscutter.config.ConfigContainer.WebAuth;
+import emu.grasscutter.utils.JsonUtils;
 import org.junit.jupiter.api.Test;
 
-class WebConsoleAuthTest {
-    private static WebConsoleAuth auth(String password) {
-        var options = new WebConsole();
+/**
+ * Covers the shared password gate: both the console and the GM panel go through it, so a regression
+ * here reopens both.
+ */
+class HttpAuthTest {
+    private static WebAuth options(String password) {
+        var options = new WebAuth();
         options.enabled = true;
         options.password = password;
-        return new WebConsoleAuth(options);
+        return options;
+    }
+
+    private static HttpAuth auth(String password) {
+        return HttpAuth.of(options(password));
     }
 
     @Test
@@ -48,21 +59,20 @@ class WebConsoleAuthTest {
 
     @Test
     void consoleIsDisabledAndHasNoCredentialByDefault() {
-        var options = new WebConsole();
+        var options = new WebAuth();
         assertFalse(options.enabled);
         assertNull(options.effectivePassword());
 
-        var json = emu.grasscutter.utils.JsonUtils.encode(options);
+        var json = JsonUtils.encode(options);
         assertFalse(json.contains("password"), json);
         assertTrue(json.contains("enabled"), json);
     }
 
     @Test
-    void disabledConsoleRefusesEvenAnExplicitPassword() {
-        var options = new WebConsole();
+    void disabledSurfaceRefusesEvenAnExplicitPassword() {
+        var options = new WebAuth();
         options.password = "secret";
-        var auth = new WebConsoleAuth(options);
-        assertNull(auth.login("1.2.3.4", "secret"));
+        assertNull(HttpAuth.of(options).login("1.2.3.4", "secret"));
     }
 
     @Test
@@ -82,15 +92,23 @@ class WebConsoleAuthTest {
 
     @Test
     void expiredSessionIsRejected() {
-        var options = new WebConsole();
-        options.enabled = true;
-        options.password = "secret";
-        options.sessionHours = 0;
-        var auth = new WebConsoleAuth(options);
+        var auth = new HttpAuth(true, "secret", 0);
         var token = auth.login("1.2.3.4", "secret");
         // A zero-hour session expires as soon as the clock moves past the login instant.
         long until = System.currentTimeMillis() + 5;
         while (System.currentTimeMillis() <= until) Thread.onSpinWait();
         assertFalse(auth.isValid(token));
+    }
+
+    @Test
+    void gmPanelIsOffOnItsOwnPortByDefault() {
+        var gm = new Gm();
+        assertFalse(gm.enabled);
+        assertEquals(8090, gm.bindPort);
+        assertNull(gm.effectivePassword(), "a blank password means one is generated per start");
+
+        var json = JsonUtils.encode(gm);
+        assertTrue(json.contains("bindPort"), json);
+        assertTrue(json.contains("enabled"), json);
     }
 }

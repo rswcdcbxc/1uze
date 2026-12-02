@@ -10,10 +10,11 @@ import java.nio.charset.StandardCharsets;
  *
  * <p>Unlike a payload that overwrites the watermark wholesale, this chunk runs a {@code gsub} on
  * the existing text and replaces only the {@code "UID:"} prefix. The player's UID stays on screen
- * and only the label in front of it changes.
+ * and only the label in front of it changes: the watermark reads {@code 1uze | <uid>}, with the
+ * name in red.
  *
- * <p>The baked array stays pristine; at startup a copy has its {@code 0.0.0} placeholder stamped
- * with the running game version and that copy is sent to clients.
+ * <p>The baked array stays pristine; at startup a copy is sent to clients. That copy carries no
+ * version placeholder any more, so {@link #updateLuaShellWithGameVersion(String)} leaves it as is.
  */
 public class LuaShell {
     /** Called once from main during startup. */
@@ -22,7 +23,7 @@ public class LuaShell {
     }
 
     public static void getLoginLuaShell() {
-        // Stamp a private copy so the baked chunk stays reproducible for callers that inspect it.
+        // Copy so the baked chunk stays reproducible for callers that inspect it.
         var shell = luaShell.clone();
         updateLuaShellWithGameVersion(shell, GameConstants.VERSION);
         activeShell = shell;
@@ -43,7 +44,11 @@ public class LuaShell {
     }
 
     /**
-     * Replaces the {@code "0.0.0"} placeholder in the baked shell with the real game version.
+     * Replaces a {@code "0.0.0"} placeholder in the baked shell with the real game version.
+     *
+     * <p>The baked shell no longer carries the placeholder - its branding is a fixed red name, not
+     * a gradient stamped with the version - so this call returns the chunk unchanged. It is kept
+     * for callers that hand in their own versioned chunk.
      *
      * <p>The substitution is in place and must not change the byte count: the chunk stores the
      * string with a single length byte, so a longer or shorter version would leave that byte
@@ -77,7 +82,7 @@ public class LuaShell {
         return -1;
     }
 
-    /** The version-stamped copy currently sent to clients; null until startup stamps it. */
+    /** The copy currently sent to clients; null until startup publishes it. */
     private static volatile byte[] activeShell;
 
     /*
@@ -86,12 +91,13 @@ public class LuaShell {
      * uidobj = CS.UnityEngine.GameObject.Find("/BetaWatermarkCanvas(Clone)/Panel/TxtUID")
      *              :GetComponent("Text")
      * uid = uidobj.text
-     * uid = uid:gsub("UID:", "<coloured AstaPS prefix> <separator>")
-     * uidobj.text = "<colour>" .. uid .. "</color>"
+     * uid = uid:gsub("UID:", "<color=#ff0000>1uze |</color>")
+     * uidobj.text = "<color=#ffc1f2>" .. uid .. "</color>"
      *
-     * The prefix is a pink gradient across "AstaPS" followed by the game version, which is stamped
-     * over the "0.0.0" placeholder at startup. The build-hash segment the upstream shell carried has
-     * been removed.
+     * The replacement is the red branding followed by the separator, so the watermark reads
+     * "1uze | <uid>". The game version and the build-hash segment the upstream shell carried are
+     * gone. The replacement is stored as a Lua long string: tag 20, then a single length byte
+     * holding the byte count plus the terminator, then the UTF-8 bytes.
      */
     static volatile byte[] luaShell = {
         27, 76, 117, 97, 83, 1, 25, -109, 13, 10, 26, 10, 4, 4, 8, 8, 120, 86, 0, 0,
@@ -109,24 +115,15 @@ public class LuaShell {
         114, 107, 67, 97, 110, 118, 97, 115, 40, 67, 108, 111, 110, 101, 41, 47, 80, 97, 110, 101,
         108, 47, 84, 120, 116, 85, 73, 68, 4, 13, 71, 101, 116, 67, 111, 109, 112, 111, 110, 101,
         110, 116, 4, 5, 84, 101, 120, 116, 4, 4, 117, 105, 100, 4, 5, 116, 101, 120, 116, 4,
-        5, 103, 115, 117, 98, 4, 5, 85, 73, 68, 58, 20, -57, 60, 99, 111, 108, 111, 114, 61,
-        35, 102, 102, 55, 97, 99, 56, 62, 65, 60, 47, 99, 111, 108, 111, 114, 62, 60, 99, 111,
-        108, 111, 114, 61, 35, 102, 102, 56, 54, 99, 102, 62, 115, 60, 47, 99, 111, 108, 111, 114,
-        62, 60, 99, 111, 108, 111, 114, 61, 35, 102, 102, 57, 50, 100, 54, 62, 116, 60, 47, 99,
-        111, 108, 111, 114, 62, 60, 99, 111, 108, 111, 114, 61, 35, 102, 102, 57, 101, 100, 100, 62,
-        97, 60, 47, 99, 111, 108, 111, 114, 62, 60, 99, 111, 108, 111, 114, 61, 35, 102, 102, 99,
-        49, 102, 50, 62, 80, 83, 60, 47, 99, 111, 108, 111, 114, 62, 60, 99, 111, 108, 111, 114,
-        61, 35, 102, 102, 99, 49, 102, 50, 62, 95, 60, 47, 99, 111, 108, 111, 114, 62, 60, 99,
-        111, 108, 111, 114, 61, 35, 102, 102, 99, 49, 102, 50, 62, 48, 46, 48, 46, 48, 60, 47,
-        99, 111, 108, 111, 114, 62, 32, 60, 99, 111, 108, 111, 114, 61, 35, 102, 102, 57, 101, 100,
-        100, 62, 124, 60, 47, 99, 111, 108, 111, 114, 62, 4, 16, 60, 99, 111, 108, 111, 114, 61,
-        35, 102, 102, 99, 49, 102, 50, 62, 4, 9, 60, 47, 99, 111, 108, 111, 114, 62, 1, 0,
-        0, 0, 1, 0, 0, 0, 0, 0, 26, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-        1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0,
-        1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0,
-        2, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0,
-        3, 0, 0, 0, 3, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0,
-        4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0,
-        1, 0, 0, 0, 5, 95, 69, 78, 86
+        5, 103, 115, 117, 98, 4, 5, 85, 73, 68, 58, 20, 30, 60, 99, 111, 108, 111, 114, 61,
+        35, 102, 102, 48, 48, 48, 48, 62, 49, 117, 122, 101, 32, 124, 60, 47, 99, 111, 108, 111,
+        114, 62, 4, 16, 60, 99, 111, 108, 111, 114, 61, 35, 102, 102, 99, 49, 102, 50, 62, 4,
+        9, 60, 47, 99, 111, 108, 111, 114, 62, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 26,
+        0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1,
+        0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1,
+        0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0, 3, 0, 0, 0, 3,
+        0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 3, 0, 0, 0, 4,
+        0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4,
+        0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 5, 95, 69, 78, 86
     };
 }

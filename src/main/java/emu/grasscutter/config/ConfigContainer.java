@@ -37,9 +37,11 @@ public class ConfigContainer {
      * Version 16 - 'server.http.webConsole' was added for the password-protected web console.
      * Version 17 - 'gameOptions.unlockAllOpenStatesOnLogin' controls optional login feature unlock.
      * Version 18 - 'gameOptions.mapFogEnabled' controls exploration fog (enabled by default).
+     * Version 19 - 'server.http.gm' was added for the password-protected GM panel.
+     * Version 20 - 'server.http.gm' became its own listener with a per-start generated password.
      */
     private static int version() {
-        return 18;
+        return 20;
     }
 
     /**
@@ -257,12 +259,44 @@ public class ConfigContainer {
         public Encryption encryption = new Encryption();
         public Policies policies = new Policies();
         public Files files = new Files();
-        public WebConsole webConsole = new WebConsole();
+        public WebAuth webConsole = new WebAuth();
+
+        /**
+         * The GM panel, served on its own listener so it can be firewalled separately from the port
+         * the game client talks to.
+         *
+         * <p>The password is not stored here: one is generated at every start and printed to the
+         * server console, so a leaked config.json does not hand out administrator access.
+         */
+        public Gm gm = new Gm();
     }
 
-    /** The browser console at /console: server status, live log and console commands. */
-    public static class WebConsole {
-        // Remote command execution is opt-in. A missing password never enables it.
+    /** A dedicated listener for the GM panel. */
+    public static class Gm {
+        /* Off unless the owner opts in. */
+        public boolean enabled = false;
+        /* Bind address for the panel. 127.0.0.1 keeps it off the network entirely. */
+        public String bindAddress = "0.0.0.0";
+        /* Separate from server.http.bindPort on purpose. */
+        public int bindPort = 8090;
+        /* How long a login stays valid. The generated password itself dies with the process. */
+        public int sessionHours = 12;
+        /*
+         * Optional fixed password. Leave it blank to have one generated at every start and printed
+         * to the console, which is the recommended setting: nothing is written to disk and a
+         * password seen in a screenshot is worthless after the next restart. Filling this in turns
+         * that rotation off and the value then has to be protected like any other credential.
+         */
+        public String password = "";
+
+        public String effectivePassword() {
+            return password == null || password.isBlank() ? null : password;
+        }
+    }
+
+    /** Password and session settings for a browser administration surface. */
+    public static class WebAuth {
+        // Opt-in. A missing password never enables the surface.
         public boolean enabled = false;
         /* Configure explicitly in config.json; no built-in credentials are accepted. */
         public String password = null;

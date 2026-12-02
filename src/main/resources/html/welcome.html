@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>1uze · {{version}}</title>
+<style>
+  :root {
+    --gold: #d3bc8e;
+    --gold-hi: #f7eccf;
+    --gold-lo: #a8895a;
+    --text: #ece7db;
+    --muted: #9a9486;
+    --line: rgba(211, 188, 142, .25);
+    --panel: rgba(20, 22, 34, .55);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    min-height: 100svh;
+    padding: clamp(24px, 6vw, 64px) 20px clamp(18px, 4vw, 32px);
+    background: #080910;
+    color: var(--text);
+    font-family: "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei",
+      system-ui, -apple-system, "Segoe UI", sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---- 背景：提瓦特的夜空 ---- */
+  .sky {
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(48% 40% at 50% 10%, rgba(211, 188, 142, .22), transparent 72%),
+      radial-gradient(36% 30% at 6% 88%, rgba(76, 194, 241, .10), transparent 72%),
+      radial-gradient(40% 32% at 94% 84%, rgba(176, 143, 199, .12), transparent 72%),
+      linear-gradient(180deg, #0c0e18 0%, #080910 58%, #05060b 100%);
+  }
+
+  .sky::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: .45;
+    background-image:
+      radial-gradient(1px 1px at 20px 30px, rgba(255, 255, 255, .9), transparent 50%),
+      radial-gradient(1px 1px at 120px 96px, rgba(255, 255, 255, .6), transparent 50%),
+      radial-gradient(1.4px 1.4px at 202px 44px, rgba(247, 236, 207, .8), transparent 50%),
+      radial-gradient(1px 1px at 64px 168px, rgba(255, 255, 255, .5), transparent 50%),
+      radial-gradient(1px 1px at 178px 198px, rgba(255, 255, 255, .42), transparent 50%);
+    background-size: 240px 240px;
+    animation: twinkle 9s ease-in-out infinite alternate;
+  }
+
+  @keyframes twinkle {
+    from { opacity: .26; }
+    to { opacity: .58; }
+  }
+
+  .frame {
+    position: fixed;
+    inset: clamp(10px, 2vw, 22px);
+    border: 1px solid rgba(211, 188, 142, .16);
+    border-radius: 6px;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  /* ---- 主舞台 ---- */
+  .stage {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    max-width: 760px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .aura {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: min(78vmin, 560px);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    z-index: -1;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0deg,
+      rgba(211, 188, 142, .16) 60deg,
+      transparent 130deg,
+      rgba(76, 194, 241, .10) 210deg,
+      transparent 280deg,
+      rgba(176, 143, 199, .12) 330deg,
+      transparent 360deg);
+    filter: blur(30px);
+    animation: spin 32s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: translate(-50%, -50%) rotate(360deg); }
+  }
+
+  .emblem {
+    width: clamp(64px, 14vw, 92px);
+    height: auto;
+    filter: drop-shadow(0 0 18px rgba(211, 188, 142, .38));
+    animation: breathe 6s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%, 100% { transform: translateY(0); opacity: .88; }
+    50% { transform: translateY(-6px); opacity: 1; }
+  }
+
+  .brand {
+    margin: 20px 0 0;
+    font-family: "Times New Roman", Georgia, "Songti SC", "Noto Serif SC", serif;
+    font-weight: 600;
+    font-size: clamp(2.6rem, 9vw, 4.2rem);
+    letter-spacing: .34em;
+    text-indent: .34em;
+    background: linear-gradient(100deg, #a8895a 0%, #f7eccf 36%, #d3bc8e 56%,
+      #f7eccf 76%, #a8895a 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: shimmer 7s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+
+  .rule {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(340px, 76%);
+    margin: 18px 0 0;
+    color: var(--gold);
+  }
+
+  .rule::before,
+  .rule::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line), transparent);
+  }
+
+  .rule span { font-size: 9px; opacity: .85; }
+
+  .welcome {
+    margin: 22px 0 0;
+    font-size: clamp(1.15rem, 3.6vw, 1.6rem);
+    font-weight: 500;
+    letter-spacing: .06em;
+    color: var(--gold-hi);
+  }
+
+  .flavor {
+    margin: 12px 0 0;
+    max-width: 34em;
+    font-size: .95rem;
+    line-height: 1.85;
+    color: var(--muted);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 12.5px;
+    letter-spacing: .08em;
+    color: var(--muted);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #c9a227;
+    animation: pulse 2s infinite;
+  }
+
+  .status.ok .dot { background: #5ecb93; }
+  .status.bad .dot { background: #e06666; animation: none; }
+
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(201, 162, 39, .55); }
+    70% { box-shadow: 0 0 0 7px rgba(201, 162, 39, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(201, 162, 39, 0); }
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+    margin-top: 28px;
+  }
+
+  .card {
+    padding: 14px 12px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--panel);
+    backdrop-filter: blur(6px);
+  }
+
+  .card .k {
+    display: block;
+    font-size: 11.5px;
+    letter-spacing: .18em;
+    color: var(--muted);
+  }
+
+  .card .v {
+    display: block;
+    margin-top: 6px;
+    font-size: clamp(1.05rem, 3.2vw, 1.35rem);
+    color: var(--gold-hi);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .card .v.mono {
+    font-family: ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+    font-size: clamp(.9rem, 2.8vw, 1.05rem);
+    letter-spacing: .04em;
+  }
+
+  .footer {
+    margin-top: clamp(26px, 5vw, 44px);
+    font-size: 12px;
+    letter-spacing: .12em;
+    color: rgba(154, 148, 134, .78);
+    text-align: center;
+  }
+
+  @media (max-width: 560px) {
+    .cards { grid-template-columns: 1fr; }
+  }
+
+  .reveal {
+    opacity: 0;
+    animation: reveal .85s cubic-bezier(.2, .7, .2, 1) forwards;
+  }
+
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; animation: none; }
+    .aura, .emblem, .brand, .sky::after, .dot { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="frame" aria-hidden="true"></div>
+
+  <main class="stage">
+    <div class="aura" aria-hidden="true"></div>
+
+    <div class="reveal" style="animation-delay:.05s">
+      <svg class="emblem" viewBox="0 0 120 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f7eccf"></stop>
+            <stop offset=".55" stop-color="#d3bc8e"></stop>
+            <stop offset="1" stop-color="#a8895a"></stop>
+          </linearGradient>
+        </defs>
+        <path d="M60 4 L116 60 L60 116 L4 60 Z" fill="none" stroke="url(#gold)"
+          stroke-width="1.4" opacity=".55"></path>
+        <path d="M60 20 L100 60 L60 100 L20 60 Z" fill="none" stroke="url(#gold)"
+          stroke-width="1" opacity=".32"></path>
+        <path d="M60 30 L66 54 L90 60 L66 66 L60 90 L54 66 L30 60 L54 54 Z"
+          fill="url(#gold)" opacity=".92"></path>
+      </svg>
+    </div>
+
+    <div class="reveal" style="animation-delay:.15s">
+      <h1 class="brand">1uze</h1>
+    </div>
+
+    <div class="rule reveal" style="animation-delay:.25s"><span>◆</span></div>
+
+    <p class="welcome reveal" style="animation-delay:.35s">{{welcome}}</p>
+    <p class="flavor reveal" style="animation-delay:.45s">
+      风起地的大树又长高了一截，提瓦特的海风吹过群山与城邦。<br>
+      旅行者，这个世界的故事，正等着你继续书写。
+    </p>
+
+    <div class="status reveal" id="status" style="animation-delay:.55s">
+      <i class="dot" aria-hidden="true"></i><span id="status-text">正在连接服务端…</span>
+    </div>
+
+    <section class="cards reveal" style="animation-delay:.65s" aria-label="服务信息">
+      <div class="card">
+        <span class="k">游戏版本</span>
+        <span class="v" id="game-version">{{version}}</span>
+      </div>
+      <div class="card">
+        <span class="k">在线旅行者</span>
+        <span class="v" id="players">—</span>
+      </div>
+      <div class="card">
+        <span class="k">服务端核心</span>
+        <span class="v mono">{{build}}</span>
+      </div>
+    </section>
+
+    <footer class="footer">
+      仅供学习与研究 · 请支持正版游戏
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      var box = document.getElementById('status');
+      var text = document.getElementById('status-text');
+      var players = document.getElementById('players');
+      var version = document.getElementById('game-version');
+
+      function mark(ok, message) {
+        box.classList.remove('ok', 'bad');
+        box.classList.add(ok ? 'ok' : 'bad');
+        text.textContent = message;
+      }
+
+      function load() {
+        fetch('/status/server', { cache: 'no-store' })
+          .then(function (response) {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+          })
+          .then(function (payload) {
+            var status = payload && payload.status;
+            // The 404 fallback answers {"retcode":0,...} too, so a missing route must not read as
+            // "online with zero players".
+            if (!status || typeof status.playerCount !== 'number') {
+              throw new Error('unexpected payload');
+            }
+            var count = String(status.playerCount);
+            // Grasscutter stores -1 for "no player limit"; "-1" is not a number to show.
+            players.textContent =
+              typeof status.maxPlayer === 'number' && status.maxPlayer > 0
+                ? count + ' / ' + status.maxPlayer
+                : count + ' / ∞';
+            if (status.version) {
+              version.textContent = status.version;
+            }
+            mark(true, '服务运行中');
+          })
+          .catch(function () {
+            players.textContent = '—';
+            mark(false, '暂时无法连接服务端');
+          });
+      }
+
+      load();
+      // Keep the online count live; skip the poll while the tab is in the background.
+      setInterval(function () {
+        if (!document.hidden) load();
+      }, 30000);
+    })();
+  </script>
+</body>
+</html>

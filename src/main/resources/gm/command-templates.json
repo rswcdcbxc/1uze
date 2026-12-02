@@ -1,0 +1,167 @@
+{
+  "groups": ["物品", "角色", "世界", "管理"],
+  "templates": [
+    {
+      "id": "give-item",
+      "group": "物品",
+      "name": "发放物品",
+      "description": "发放任意物品；原石 201、摩拉 202、纠缠之缘 223。",
+      "fields": [
+        { "key": "item", "label": "物品", "type": "catalog", "catalog": "items", "required": true },
+        { "key": "count", "label": "数量", "type": "number", "default": 1, "min": 1, "max": 999999 }
+      ],
+      "template": "give {item} -n {count}"
+    },
+    {
+      "id": "give-weapon",
+      "group": "物品",
+      "name": "发放武器",
+      "fields": [
+        { "key": "item", "label": "武器", "type": "catalog", "catalog": "weapons", "required": true },
+        { "key": "count", "label": "数量", "type": "number", "default": 1, "min": 1, "max": 100 },
+        { "key": "level", "label": "等级", "type": "number", "default": 90, "min": 1, "max": 90 },
+        { "key": "refine", "label": "精炼", "type": "number", "default": 1, "min": 1, "max": 5 }
+      ],
+      "template": "give {item} -n {count} -l {level} -r {refine}"
+    },
+    {
+      "id": "give-artifact",
+      "group": "物品",
+      "name": "发放圣遗物",
+      "fields": [
+        { "key": "item", "label": "圣遗物", "type": "catalog", "catalog": "artifacts", "required": true },
+        { "key": "level", "label": "等级", "type": "number", "default": 20, "min": 1, "max": 20 }
+      ],
+      "template": "give {item} -l {level}"
+    },
+    {
+      "id": "give-avatar",
+      "group": "角色",
+      "name": "解锁角色",
+      "description": "发放角色并设置等级、命座与天赋等级。",
+      "fields": [
+        { "key": "avatar", "label": "角色", "type": "catalog", "catalog": "avatars", "required": true },
+        { "key": "level", "label": "等级", "type": "number", "default": 90, "min": 1, "max": 90 },
+        { "key": "constellation", "label": "命座", "type": "number", "default": 0, "min": 0, "max": 6 },
+        { "key": "skill", "label": "天赋等级", "type": "number", "default": 1, "min": 1, "max": 15 }
+      ],
+      "template": "give {avatar} -l {level} -c {constellation} --skill-level {skill}"
+    },
+    {
+      "id": "spawn-entity",
+      "group": "世界",
+      "name": "生成实体",
+      "description": "在玩家当前位置生成怪物 / 实体。",
+      "fields": [
+        { "key": "entity", "label": "实体 / 怪物", "type": "catalog", "catalog": "monsters", "required": true },
+        { "key": "count", "label": "数量", "type": "number", "default": 1, "min": 1, "max": 50 },
+        { "key": "level", "label": "等级", "type": "number", "default": 1, "min": 1, "max": 100 }
+      ],
+      "template": "spawn {entity} -n {count} -l {level}"
+    },
+    {
+      "id": "teleport-pos",
+      "group": "世界",
+      "name": "传送到坐标",
+      "fields": [
+        { "key": "x", "label": "X", "type": "number", "required": true },
+        { "key": "y", "label": "Y", "type": "number", "required": true },
+        { "key": "z", "label": "Z", "type": "number", "required": true },
+        { "key": "scene", "label": "场景 ID（可空）", "type": "number" }
+      ],
+      "template": "teleport {x} {y} {z} {scene}"
+    },
+    {
+      "id": "teleport-scene",
+      "group": "世界",
+      "name": "传送到场景",
+      "fields": [{ "key": "scene", "label": "场景 ID", "type": "number", "required": true }],
+      "template": "teleport scene {scene}"
+    },
+    {
+      "id": "weather",
+      "group": "世界",
+      "name": "设置天气",
+      "fields": [{ "key": "weather", "label": "天气 ID", "type": "number", "required": true }],
+      "template": "weather {weather}"
+    },
+    {
+      "id": "quest",
+      "group": "世界",
+      "name": "任务操作",
+      "fields": [
+        {
+          "key": "action",
+          "label": "操作",
+          "type": "select",
+          "default": "add",
+          "options": [
+            { "value": "add", "label": "添加任务" },
+            { "value": "finish", "label": "完成任务" },
+            { "value": "forcefinish", "label": "强制完成" }
+          ]
+        },
+        { "key": "quest", "label": "任务 ID", "type": "number", "required": true }
+      ],
+      "template": "quest {action} {quest}"
+    },
+    {
+      "id": "achievement",
+      "group": "角色",
+      "name": "成就",
+      "fields": [
+        {
+          "key": "action",
+          "label": "操作",
+          "type": "select",
+          "default": "grant",
+          "options": [
+            { "value": "grant", "label": "达成成就" },
+            { "value": "revoke", "label": "撤销成就" }
+          ]
+        },
+        { "key": "id", "label": "成就 ID", "type": "number", "required": true }
+      ],
+      "template": "achievement {action} {id}"
+    },
+    {
+      "id": "prop",
+      "group": "角色",
+      "name": "修改属性",
+      "description": "属性名与值原样传给 prop 命令，例如 worldlevel 8。",
+      "fields": [
+        { "key": "prop", "label": "属性名", "type": "text", "required": true, "placeholder": "worldlevel" },
+        { "key": "value", "label": "值", "type": "text", "required": true, "placeholder": "8" }
+      ],
+      "template": "prop {prop} {value}"
+    },
+    {
+      "id": "announce",
+      "group": "管理",
+      "name": "全服公告",
+      "fields": [{ "key": "text", "label": "内容", "type": "text", "required": true }],
+      "template": "announce send {text}"
+    },
+    {
+      "id": "ban",
+      "group": "管理",
+      "name": "封禁账号",
+      "description": "endTime 为 Unix 时间戳，0 表示永久。",
+      "fields": [
+        { "key": "endTime", "label": "解封时间戳", "type": "number", "default": 0, "min": 0 },
+        { "key": "reason", "label": "理由（可空）", "type": "text" }
+      ],
+      "template": "ban {endTime} {reason}"
+    },
+    { "id": "unban", "group": "管理", "name": "解除封禁", "fields": [], "template": "unban" },
+    { "id": "kick", "group": "管理", "name": "踢下线", "fields": [], "template": "kick" },
+    {
+      "id": "unlock-all",
+      "group": "管理",
+      "name": "一键解锁",
+      "description": "解锁地图与功能状态。",
+      "fields": [],
+      "template": "unlock all"
+    }
+  ]
+}
