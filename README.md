@@ -1,8 +1,8 @@
-# AstaPS
+# 1uze
 
 English · [简体中文](README_zh-CN.md) · [繁體中文](README_zh-TW.md)
 
-A private server for Genshin Impact **7.2.0**, built on Grasscutter.
+A private server for Genshin Impact **7.2.0**, built on Grasscutter, with a web panel for player accounts, quick commands and a command builder.
 
 > This is a research and preservation project. It is not affiliated with, endorsed by, or connected to HoYoverse / miHoYo in any way, and it is not for commercial use.
 
@@ -11,13 +11,23 @@ A private server for Genshin Impact **7.2.0**, built on Grasscutter.
 
 If you can fix a bug, please help me.
 
+## What this fork adds
+
+| | |
+| --- | --- |
+| **Web panel** | A player-facing management page on its own port: register with a game UID, run quick commands, send mail, build commands. See [Web panel](#web-panel). |
+| **Rebranded watermark** | The UID watermark sent at login is red `1uze` instead of `AstaPS_<version>`. |
+| **Themed landing page** | The dispatch root `/` serves a landing page with the version, build and live player count instead of a one-line fallback. |
+| **Localised entry notice** | The world-entry notice reads 欢迎玩家进入主世界，服务端已更新新核心. |
+| **Login crash fix** | `CityInfoData` gained the no-arg constructor Morphia needs, so players with saved statue/city progress can log in again. |
+
 ## Requirements
 
 |             |                                                                                                                                                                                                                                   |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Java        | **JDK 21** to build and **Java 21** to run. AstaPS uses Java 21 APIs such as virtual threads.                                                                                                                                     |
+| Java        | **JDK 21** to build and **Java 21** to run. 1uze uses Java 21 APIs such as virtual threads.                                                                                                                                     |
 | MongoDB     | Community Server. Must be running before the server starts.                                                                                                                                                                       |
-| Game client | Genshin Impact 7.2.0. The official client checks the region's signature, so it needs a client patch to connect to a private server, such as [hk4e-patch-universal](https://github.com/KitsukiDev/hk4e-patch-universal). AstaPS does not ship one. |
+| Game client | Genshin Impact 7.2.0. The official client checks the region's signature, so it needs a client patch to connect to a private server, such as [hk4e-patch-universal](https://github.com/KitsukiDev/hk4e-patch-universal). 1uze does not ship one. |
 | Resources   | A 7.2.0 resource pack, extracted to `resources/` in the server directory. If you don't have Resources, you can download it [here](https://github.com/MeChen618/AstaPS-Resource).                                                  |
 
 ## Docker
@@ -59,34 +69,15 @@ Inside the container, run Gradle as mentioned in [Building](#building). The chec
 
 Gradle's user-home cache persists under `docker_volumes/astaps-dev/gradle-cache`, while project outputs remain in the bind-mounted checkout. The “incompatible/stopped Daemons could not be reused” warning is harmless if Gradle recovers. Keep `config.json` under the checkout root, not in the container filesystem, when specifying local development paths.
 
-When running from this shell, set both `databaseInfo.server.connectionUri` and `databaseInfo.game.connectionUri` in the project-root `config.json` to `mongodb://mongodb-dev:27017`. The development profile uses a network alias matching the service name, so the host ports remain available for the run deployment.
-
-If Gradle fails in `generateBuildMetadata` because `git rev-parse` exits with code 128, rebuild the development image and start a fresh shell. The container trusts only the mounted checkout at `/workspace`; rebuild ensures the Git metadata is present there.
-
-```sh
-docker compose --profile dev build
-docker compose --profile dev run --service-ports --rm astaps-dev
-```
-
 ### Compile and run
 
-Build the server image (compiling the current checkout) and start it with its own MongoDB:
+The `astaps-run` service builds the jar and starts the server with a named MongoDB:
 
 ```sh
-docker compose up --build
+docker compose --profile run up --build astaps-run
 ```
 
-The server's working files, including `config.json`, are stored in `docker_volumes/astaps-run/`. The `resources/` and writable `data/` directories are mounted from the checkout. Protocol definitions and generated files remain in the repository.
-
-To start the run deployment without rebuilding, use:
-
-```sh
-docker compose up -d
-```
-
-To compile without starting services, use `docker compose build astaps-run`; later, `docker compose up -d` starts the compiled image. HTTP is published on port `8088` and the game server on both the host and the Docker network; the exposed ports are defined in `docker-compose.yml`.
-
-The server image runs Java as its foreground process. With `docker compose up`, the command prompt is interactive; for a detached container, run `docker compose attach astaps-run` to enter command mode.
+On first start it writes `docker_volumes/astaps-run/config.json`. Edit that file, then restart the service. The dispatch server, game server and web panel ports follow whatever the Compose file publishes.
 
 ## Building
 
@@ -128,6 +119,62 @@ check `server.game.gameOptions.questing.enabled` and `server.game.enableScriptIn
 Explicitly disabled settings are preserved on upgrade. Keep `questing.triggerAllOnLogin` at
 `false` unless you want the bulk quest-acceptance sweep when logging in. Restart after editing.
 
+## Web panel
+
+The panel is a separate HTTP listener so it can be firewalled independently of the port the game
+client talks to. It is off by default.
+
+```json
+"gm": {
+  "enabled": true,
+  "bindAddress": "0.0.0.0",
+  "bindPort": 8090,
+  "sessionHours": 12,
+  "ownerUid": 0,
+  "ownerUsername": "1uze",
+  "ownerPassword": "change-me-to-a-long-password"
+}
+```
+
+Add that block to `server.http` and restart. Open `http://<address>:8090/gm`.
+
+### Accounts
+
+- **Registration is self-service and always lands on player permissions.** A player enters a
+  username, a password and their in-game UID; the panel mails a six-digit code to that UID's
+  in-game inbox (10 minutes, 5 attempts, 3 requests per address per hour). Confirming the code
+  binds the account to that UID permanently.
+- **One built-in account holds every permission.** Set `ownerUsername` and `ownerPassword` to
+  enable it. It has no database row and is never printed to the console, so a leaked config is the
+  only way to learn it — protect the file.
+- **`ownerUid`** optionally promotes the account that registers with that game UID, which avoids
+  putting a password in the config at all. `0` disables it.
+- Passwords are stored as PBKDF2-HMAC-SHA256, 150,000 rounds with a random salt. Sessions are
+  in-memory tokens and die with the process.
+
+### Permissions
+
+| Role | Default access |
+| --- | --- |
+| 服主 (`OWNER`) | Everything |
+| 运营 (`ADMIN`) | Everything except user management |
+| 玩家 (`PLAYER`) | Quick commands only |
+
+The owner can also grant individual permissions on top of a role: `quick`, `players`, `mail`,
+`command`, `quick.manage`, `users`.
+
+Players are always forced to their own bound UID: a quick command runs against the caller's UID,
+and a stored command containing a target selector (`@`) is rejected.
+
+### Pages
+
+Overview · Quick commands · Players · Mail · Command console · Command builder · Quick command
+management · User management.
+
+The builder ships 16 templates in four groups (items, characters, world, administration) and
+searches item / avatar / monster names against the server's own game data. Commands are composed
+server-side, so the browser never sends a raw command string for a template.
+
 ## Commands
 
 In-game commands use `/`; the server console omits it. Use `help` to list commands, or `help <command> [subcommand...]` for syntax and aliases. The console supports Tab completion; invalid arguments show the matching syntax.
@@ -149,7 +196,8 @@ Released under the **GNU General Public License v3.0**. See [`LICENSE`](LICENSE)
 
 ## Credits
 
-This server is based on **Grasscutter**. Reference projects: **LunaGC**, **HunkyMeow**.
+This server is based on **Grasscutter**, and this fork continues **AstaPS** by **MeChen618**.
+Reference projects: **LunaGC**, **HunkyMeow**.
 
 The client patch linked under Requirements, [hk4e-patch-universal](https://github.com/KitsukiDev/hk4e-patch-universal), is a copy of [capyb2222/animegamepatch](https://github.com/capyb2222/animegamepatch), maintained by **capyb2222** and based on the original hk4e-patch by [xeondev](https://git.xeondev.com/reversedrooms/hk4e-patch) and the original hk4e-patch-universal by [oureveryday](https://github.com/oureveryday/).
 
