@@ -16,9 +16,7 @@ If you can fix a bug, please help me.
 | | |
 | --- | --- |
 | **Web panel** | A player-facing management page on its own port: register with a game UID, run quick commands, send mail, build commands. See [Web panel](#web-panel). |
-| **Rebranded watermark** | The UID watermark sent at login is red `1uze` instead of `AstaPS_<version>`. |
 | **Themed landing page** | The dispatch root `/` serves a landing page with the version, build and live player count instead of a one-line fallback. |
-| **Localised entry notice** | The world-entry notice reads 欢迎玩家进入主世界，服务端已更新新核心. |
 | **Login crash fix** | `CityInfoData` gained the no-arg constructor Morphia needs, so players with saved statue/city progress can log in again. |
 
 ## Requirements
@@ -174,6 +172,16 @@ management · User management.
 The builder ships 16 templates in four groups (items, characters, world, administration) and
 searches item / avatar / monster names against the server's own game data. Commands are composed
 server-side, so the browser never sends a raw command string for a template.
+
+### Screenshots
+
+| Login / register | Overview |
+| --- | --- |
+| ![Login](docs/images/gm-login.png) | ![Overview](docs/images/gm-overview.png) |
+
+| Command builder | User management |
+| --- | --- |
+| ![Command builder](docs/images/gm-builder.png) | ![User management](docs/images/gm-users.png) |
 
 ## Commands
 
